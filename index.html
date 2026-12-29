@@ -7,24 +7,31 @@
 <section class="card"><h2>Register as a donor</h2>
 <label>Name <input id="name" placeholder="Your full name"></label>
 <label>Blood group <select id="group"><option value="">Select</option></select></label>
-<label>Mobile <input id="phone" inputmode="numeric" maxlength="10" placeholder="10 digit mobile"></label>
+<label>Country <select id="country"></select></label>
+<label>Mobile <input id="phone" inputmode="numeric" maxlength="11" placeholder="Mobile number"></label>
 <label>City <input id="city" placeholder="Your city"></label>
+<label>I want to donate <select id="donationType"></select></label>
 <label>Last donation date <input id="last" type="date"></label>
-<button id="add">Register donor</button><p id="msg" role="status"></p></section>
+<button id="add">Register donor</button> <button id="clearForm" class="small">Clear form</button> <button id="sample" class="small">Load sample donors</button><p id="msg" role="status"></p></section>
+
+<section class="card"><h2>At a glance</h2><p id="stats" aria-live="polite"></p></section>
 
 <section class="card"><h2>Find a donor</h2>
 <label>Search name, city or mobile <input id="q" placeholder="Search"></label>
 <label>Blood group needed <select id="need"><option value="">Any group</option></select></label>
-<div id="donors"></div></section>
+<label><input id="readyOnly" type="checkbox"> Show ready donors only</label>
+<div id="donors" aria-live="polite"></div></section>
 
 <section class="card"><h2>Blood requests</h2>
 <label>Patient name <input id="pname"></label>
 <label>Group needed <select id="pgroup"><option value="">Select</option></select></label>
 <label>Hospital / city <input id="pcity"></label>
-<label>Contact mobile <input id="pphone" inputmode="numeric" maxlength="10"></label>
-<button id="addReq">Add request</button><div id="requests"></div></section>
+<label>Country <select id="pcountry"></select></label>
+<label>Contact mobile <input id="pphone" inputmode="numeric" maxlength="11"></label>
+<button id="addReq">Add request</button><p id="reqMsg" role="status"></p><div id="requests" aria-live="polite"></div></section>
+<section class="card"><h2>Donor data file</h2><p>Many people can register from one phone. Download the data file to keep a copy or move it to another device, and import it there.</p><button id="exportData" class="small">Download data file</button> <label>Import data file <input id="importData" type="file" accept="application/json"></label></section>
 <p class="note">Donor data stays in this browser only. A donor can give again after 90 days.</p>
 </main>
-<footer>Built by Raj Giri · Royal Web Service · Free and open source (MIT)</footer>
+<footer>Built by Raj Giri · Royal Web Service · Guidance &amp; testing: <a href="https://github.com/AbuSufian777">Abu Sufian (@AbuSufian777)</a> · Free and open source (MIT)</footer>
 <script src="js/logic.js"></script><script src="js/app.js"></script>
 </body></html>

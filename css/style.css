@@ -9,3 +9,6 @@ button{background:#10a0d7;color:#fff;border:0;padding:12px 18px;border-radius:8p
 .ok{color:#087f3f;font-weight:700}.wait{color:#b45309;font-weight:700}.note{text-align:center;color:#555}
 footer{text-align:center;padding:20px;color:#555}
 @media(max-width:640px){main{padding:10px}.card{padding:14px}button{width:100%}}
+button.small{padding:7px 12px;margin-top:8px;font-size:14px}
+input[type=checkbox]{width:auto;margin-right:8px}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #151515;outline-offset:2px}
