@@ -2,26 +2,37 @@
   'use strict';
   var L = window.BloodLogic;
   var $ = function (id) { return document.getElementById(id); };
-  function load(key) { try { return JSON.parse(localStorage.getItem(key)) || []; } catch (e) { return []; } }
+  function load(key) {
+    try {
+      var value = JSON.parse(localStorage.getItem(key));
+      return Array.isArray(value) ? value : [];
+    } catch (e) { return []; }
+  }
   function save(key, value) { localStorage.setItem(key, JSON.stringify(value)); }
-  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   ['group', 'need', 'pgroup'].forEach(function (id) {
     L.GROUPS.forEach(function (g) { var o = document.createElement('option'); o.value = g; o.textContent = g; $(id).appendChild(o); });
   });
   function renderDonors() {
-    var donors = L.searchDonors(load('bloodDonors'), $('q').value, $('need').value);
+    var donors = L.searchDonors(load('bloodDonors'), $('q').value, $('need').value, null, $('readyOnly').checked);
     $('donors').innerHTML = donors.length ? donors.map(function (d) {
+      var nextDate = L.nextEligibleDate(d.lastDonation);
       var status = d.eligible ? '<span class="ok">Ready to donate</span>' :
-        '<span class="wait">Can donate after ' + esc(L.nextEligibleDate(d.lastDonation)) + '</span>';
+        '<span class="wait">Can donate after ' + esc(nextDate || '90 days') + '</span>';
       return '<div class="row"><span class="badge">' + esc(d.group) + '</span> <strong>' + esc(d.name) +
-        '</strong><br>' + esc(d.city) + ' · <a href="tel:' + esc(d.phone) + '">' + esc(d.phone) + '</a><br>' + status + '</div>';
+        '</strong><br>' + esc(d.city) + ' · <a href="tel:' + esc(d.phone) + '">' + esc(d.phone) + '</a><br>' + status +
+        '<br><button class="small" data-remove-donor="' + esc(d.phone) + '">Remove donor</button></div>';
     }).join('') : '<p>No donor found yet.</p>';
   }
   function renderRequests() {
     var list = load('bloodRequests');
-    $('requests').innerHTML = list.length ? list.map(function (r) {
+    $('requests').innerHTML = list.length ? list.map(function (r, index) {
+      var status = r.fulfilled ? '<span class="ok">Fulfilled</span>' : '<span class="wait">Still needed</span>';
+      var toggleText = r.fulfilled ? 'Reopen request' : 'Mark fulfilled';
       return '<div class="row"><span class="badge">' + esc(r.group) + '</span> <strong>' + esc(r.name) +
-        '</strong><br>' + esc(r.city) + ' · <a href="tel:' + esc(r.phone) + '">' + esc(r.phone) + '</a></div>';
+        '</strong><br>' + esc(r.city) + ' · <a href="tel:' + esc(r.phone) + '">' + esc(r.phone) + '</a><br>' + status +
+        '<br><button class="small" data-toggle-request="' + index + '">' + toggleText + '</button> ' +
+        '<button class="small" data-remove-request="' + index + '">Delete</button></div>';
     }).join('') : '<p>No open request.</p>';
   }
   $('add').onclick = function () {
@@ -33,14 +44,53 @@
     if (donors.some(function (d) { return d.phone === donor.phone; })) { $('msg').textContent = 'This mobile is already registered.'; return; }
     donors.push(donor); save('bloodDonors', donors);
     $('msg').textContent = 'Thank you. You are registered as a donor.';
-    ['name','phone','city','last'].forEach(function (id) { $(id).value = ''; });
+    ['name','group','phone','city','last'].forEach(function (id) { $(id).value = ''; });
     renderDonors();
   };
   $('addReq').onclick = function () {
-    var req = { name: $('pname').value.trim(), group: $('pgroup').value, city: $('pcity').value.trim(), phone: $('pphone').value.trim() };
-    if (!req.name || !req.group || !req.city || !L.isValidPhone(req.phone)) { alert('Please fill the request properly.'); return; }
-    var list = load('bloodRequests'); list.unshift(req); save('bloodRequests', list); renderRequests();
+    var req = { name: $('pname').value.trim(), group: $('pgroup').value, city: $('pcity').value.trim(),
+      phone: $('pphone').value.trim(), fulfilled: false };
+    var errors = L.validateRequest(req);
+    if (errors.length) { $('reqMsg').textContent = errors[0]; return; }
+    var list = load('bloodRequests'); list.unshift(req); save('bloodRequests', list);
+    $('reqMsg').textContent = 'Request added.';
+    ['pname','pgroup','pcity','pphone'].forEach(function (id) { $(id).value = ''; });
+    renderRequests();
   };
-  $('q').oninput = renderDonors; $('need').onchange = renderDonors;
+  // Sample donors are fake, only to show how search and ready status look.
+  $('sample').onclick = function () {
+    var samples = [
+      { name: 'Sample Donor One', group: 'O-', phone: '9000000001', city: 'Gorakhpur', lastDonation: null },
+      { name: 'Sample Donor Two', group: 'A+', phone: '9000000002', city: 'Gorakhpur', lastDonation: null }
+    ];
+    var donors = load('bloodDonors');
+    samples.forEach(function (sample) {
+      var exists = donors.some(function (d) { return d.phone === sample.phone; });
+      if (!exists) donors.push(sample);
+    });
+    save('bloodDonors', donors);
+    $('msg').textContent = 'Sample donors added. You can remove them any time.';
+    renderDonors();
+  };
+  document.onclick = function (event) {
+    var removePhone = event.target.getAttribute('data-remove-donor');
+    var toggleIndex = event.target.getAttribute('data-toggle-request');
+    var removeIndex = event.target.getAttribute('data-remove-request');
+    if (removePhone) {
+      var donors = load('bloodDonors').filter(function (d) { return d.phone !== removePhone; });
+      save('bloodDonors', donors); renderDonors();
+    }
+    if (toggleIndex !== null) {
+      var list = load('bloodRequests');
+      if (list[toggleIndex]) list[toggleIndex].fulfilled = !list[toggleIndex].fulfilled;
+      save('bloodRequests', list); renderRequests();
+    }
+    if (removeIndex !== null) {
+      var requests = load('bloodRequests');
+      requests.splice(Number(removeIndex), 1);
+      save('bloodRequests', requests); renderRequests();
+    }
+  };
+  $('q').oninput = renderDonors; $('need').onchange = renderDonors; $('readyOnly').onchange = renderDonors;
   renderDonors(); renderRequests();
 })();

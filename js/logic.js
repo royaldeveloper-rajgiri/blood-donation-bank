@@ -18,10 +18,11 @@
   // A donor can give again after 90 days. No date means first time.
   function isEligible(lastDonation, today) {
     if (!lastDonation) return true;
+    if (isNaN(new Date(lastDonation).getTime())) return false;
     return daysBetween(lastDonation, today || new Date()) >= 90;
   }
   function nextEligibleDate(lastDonation) {
-    if (!lastDonation) return null;
+    if (!lastDonation || isNaN(new Date(lastDonation).getTime())) return null;
     var d = new Date(lastDonation); d.setDate(d.getDate() + 90);
     return d.toISOString().slice(0, 10);
   }
@@ -30,9 +31,11 @@
       return (CAN_GIVE_TO[d.group] || []).indexOf(neededGroup) !== -1;
     });
   }
-  function searchDonors(donors, query, group, today) {
+  function searchDonors(donors, query, group, today, readyOnly) {
+    if (!Array.isArray(donors)) return [];
     var q = String(query || '').toLowerCase();
     var found = donors.filter(function (d) {
+      if (!d || typeof d !== 'object') return false;
       var matchText = !q || String(d.name || '').toLowerCase().indexOf(q) !== -1 ||
         String(d.city || '').toLowerCase().indexOf(q) !== -1 || String(d.phone || '').indexOf(q) !== -1;
       // A needed group matches every donor who can give to it, not only the exact group.
@@ -43,6 +46,7 @@
       copy.eligible = isEligible(d.lastDonation, today);
       return copy;
     });
+    if (readyOnly) found = found.filter(function (d) { return d.eligible; });
     // Ready donors first, then the exact group before other compatible groups.
     found.sort(function (a, b) {
       if (a.eligible !== b.eligible) return a.eligible ? -1 : 1;
@@ -71,7 +75,15 @@
     }
     return errors;
   }
-  var api = { GROUPS: GROUPS, isValidPhone: isValidPhone, isEligible: isEligible, nextEligibleDate: nextEligibleDate, compatibleDonors: compatibleDonors, searchDonors: searchDonors, validateDonor: validateDonor };
+  function validateRequest(r) {
+    var errors = [];
+    if (!r.name || !r.name.trim()) errors.push('Patient name is required');
+    if (GROUPS.indexOf(r.group) === -1) errors.push('Select the blood group needed');
+    if (!r.city || !r.city.trim()) errors.push('Hospital or city is required');
+    if (!isValidPhone(r.phone)) errors.push('Enter a 10 digit contact mobile number');
+    return errors;
+  }
+  var api = { GROUPS: GROUPS, isValidPhone: isValidPhone, isEligible: isEligible, nextEligibleDate: nextEligibleDate, compatibleDonors: compatibleDonors, searchDonors: searchDonors, validateDonor: validateDonor, validateRequest: validateRequest };
   if (typeof module !== 'undefined') module.exports = api;
   global.BloodLogic = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -56,3 +56,24 @@ test('last donation date cannot be in the future', () => {
   donor.lastDonation = 'not-a-date';
   assert.deepEqual(L.validateDonor(donor, '2026-12-29'), ['Enter a valid last donation date']);
 });
+test('ready only filter hides waiting donors', () => {
+  const donors = [
+    { name: 'Waiting', group: 'A+', phone: '9876543210', city: 'Gorakhpur', lastDonation: '2026-12-01' },
+    { name: 'Ready', group: 'A+', phone: '9876543211', city: 'Gorakhpur', lastDonation: null }
+  ];
+  const found = L.searchDonors(donors, '', 'A+', '2026-12-29', true);
+  assert.equal(found.length, 1);
+  assert.equal(found[0].name, 'Ready');
+});
+test('invalid stored date does not break eligibility', () => {
+  assert.equal(L.isEligible('not-a-date', '2026-12-29'), false);
+  assert.equal(L.nextEligibleDate('not-a-date'), null);
+});
+test('search handles broken stored data', () => {
+  assert.deepEqual(L.searchDonors('broken', '', ''), []);
+  assert.equal(L.searchDonors([null, { name: 'Asha', group: 'B+', phone: '9876543210', city: 'Gorakhpur' }], '', '').length, 1);
+});
+test('request validation', () => {
+  assert.equal(L.validateRequest({ name: '', group: 'X', city: '', phone: '1' }).length, 4);
+  assert.equal(L.validateRequest({ name: 'Patient', group: 'A+', city: 'Gorakhpur', phone: '9876543210' }).length, 0);
+});
