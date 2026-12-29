@@ -32,22 +32,43 @@
   }
   function searchDonors(donors, query, group, today) {
     var q = String(query || '').toLowerCase();
-    return donors.filter(function (d) {
-      var matchText = !q || d.name.toLowerCase().indexOf(q) !== -1 || d.city.toLowerCase().indexOf(q) !== -1 || d.phone.indexOf(q) !== -1;
-      var matchGroup = !group || d.group === group;
+    var found = donors.filter(function (d) {
+      var matchText = !q || String(d.name || '').toLowerCase().indexOf(q) !== -1 ||
+        String(d.city || '').toLowerCase().indexOf(q) !== -1 || String(d.phone || '').indexOf(q) !== -1;
+      // A needed group matches every donor who can give to it, not only the exact group.
+      var matchGroup = !group || (CAN_GIVE_TO[d.group] || []).indexOf(group) !== -1;
       return matchText && matchGroup;
     }).map(function (d) {
       var copy = Object.assign({}, d);
       copy.eligible = isEligible(d.lastDonation, today);
       return copy;
     });
+    // Ready donors first, then the exact group before other compatible groups.
+    found.sort(function (a, b) {
+      if (a.eligible !== b.eligible) return a.eligible ? -1 : 1;
+      if (group && (a.group === group) !== (b.group === group)) return a.group === group ? -1 : 1;
+      return 0;
+    });
+    return found;
   }
-  function validateDonor(d) {
+  // Local YYYY-MM-DD text, so today never looks like a future date.
+  function dateText(value) {
+    if (typeof value === 'string') return value.slice(0, 10);
+    var d = value || new Date();
+    var month = String(d.getMonth() + 1); if (month.length === 1) month = '0' + month;
+    var day = String(d.getDate()); if (day.length === 1) day = '0' + day;
+    return d.getFullYear() + '-' + month + '-' + day;
+  }
+  function validateDonor(d, today) {
     var errors = [];
     if (!d.name || !d.name.trim()) errors.push('Name is required');
     if (GROUPS.indexOf(d.group) === -1) errors.push('Select a blood group');
     if (!isValidPhone(d.phone)) errors.push('Enter a 10 digit mobile number');
     if (!d.city || !d.city.trim()) errors.push('City is required');
+    if (d.lastDonation) {
+      if (isNaN(new Date(d.lastDonation).getTime())) errors.push('Enter a valid last donation date');
+      else if (String(d.lastDonation).slice(0, 10) > dateText(today)) errors.push('Last donation date cannot be in the future');
+    }
     return errors;
   }
   var api = { GROUPS: GROUPS, isValidPhone: isValidPhone, isEligible: isEligible, nextEligibleDate: nextEligibleDate, compatibleDonors: compatibleDonors, searchDonors: searchDonors, validateDonor: validateDonor };

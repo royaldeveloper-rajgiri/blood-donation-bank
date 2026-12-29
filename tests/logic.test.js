@@ -23,7 +23,36 @@ test('search by city and group', () => {
   ];
   assert.equal(L.searchDonors(donors, 'gorakhpur', 'B+').length, 1);
 });
+test('search finds compatible donors, exact group first', () => {
+  const donors = [
+    { name: 'Universal', group: 'O-', phone: '9876543210', city: 'Gorakhpur', lastDonation: null },
+    { name: 'Exact', group: 'A+', phone: '9876543211', city: 'Gorakhpur', lastDonation: null },
+    { name: 'Other', group: 'B+', phone: '9876543212', city: 'Gorakhpur', lastDonation: null }
+  ];
+  const found = L.searchDonors(donors, '', 'A+');
+  assert.equal(found.length, 2);
+  assert.equal(found[0].group, 'A+');
+  assert.equal(found[1].group, 'O-');
+});
+test('ready donors come before waiting donors', () => {
+  const donors = [
+    { name: 'Waiting', group: 'A+', phone: '9876543210', city: 'Gorakhpur', lastDonation: '2026-12-01' },
+    { name: 'Ready', group: 'O-', phone: '9876543211', city: 'Gorakhpur', lastDonation: null }
+  ];
+  const found = L.searchDonors(donors, '', 'A+', '2026-12-29');
+  assert.equal(found[0].name, 'Ready');
+  assert.equal(found[0].eligible, true);
+  assert.equal(found[1].eligible, false);
+});
 test('donor validation', () => {
   assert.equal(L.validateDonor({ name: '', group: 'X', phone: '1', city: '' }).length, 4);
   assert.equal(L.validateDonor({ name: 'Asha', group: 'B+', phone: '9876543210', city: 'Gorakhpur' }).length, 0);
+});
+test('last donation date cannot be in the future', () => {
+  const donor = { name: 'Asha', group: 'B+', phone: '9876543210', city: 'Gorakhpur', lastDonation: '2026-12-30' };
+  assert.deepEqual(L.validateDonor(donor, '2026-12-29'), ['Last donation date cannot be in the future']);
+  donor.lastDonation = '2026-12-29';
+  assert.equal(L.validateDonor(donor, '2026-12-29').length, 0);
+  donor.lastDonation = 'not-a-date';
+  assert.deepEqual(L.validateDonor(donor, '2026-12-29'), ['Enter a valid last donation date']);
 });
