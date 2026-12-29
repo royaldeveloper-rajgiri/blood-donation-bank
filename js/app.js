@@ -33,7 +33,7 @@
         '<span class="wait">Can donate after ' + esc(nextDate || '90 days') + '</span>';
       return '<div class="row"><span class="badge">' + esc(d.group) + '</span> <strong>' + esc(d.name) +
         '</strong><br>Wants to donate: ' + esc(d.donationType || 'Whole blood') + '<br>' + esc(d.city) + ' · <a href="tel:' + esc(d.phone) + '">' + esc(d.phone) + '</a><br>' + status +
-        '<br><button class="small" data-remove-donor="' + esc(d.phone) + '">Remove donor</button></div>';
+        '<br><button class="small" data-remove-donor="' + esc(d.phone) + '">Cancel my donation &amp; remove my information</button></div>';
     }).join('') : '<p>No donor found yet.</p>';
     renderStats();
   }
@@ -91,8 +91,11 @@
     var toggleIndex = event.target.getAttribute('data-toggle-request');
     var removeIndex = event.target.getAttribute('data-remove-request');
     if (removePhone) {
+      // A donor who changed their mind can cancel and clear their own information.
+      if (!window.confirm('Cancel your donation and remove your information from this list?')) return;
       var donors = load('bloodDonors').filter(function (d) { return d.phone !== removePhone; });
       save('bloodDonors', donors); renderDonors();
+      $('msg').textContent = 'Your donation is cancelled and your information is removed.';
     }
     if (toggleIndex !== null) {
       var list = load('bloodRequests');
@@ -104,6 +107,10 @@
       requests.splice(Number(removeIndex), 1);
       save('bloodRequests', requests); renderRequests();
     }
+  };
+  $('clearForm').onclick = function () {
+    ['name','group','phone','city','last'].forEach(function (id) { $(id).value = ''; });
+    $('msg').textContent = 'Form cleared.';
   };
   $('q').oninput = renderDonors; $('need').onchange = renderDonors; $('readyOnly').onchange = renderDonors;
   renderDonors(); renderRequests();
