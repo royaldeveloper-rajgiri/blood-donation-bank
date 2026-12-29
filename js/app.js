@@ -55,8 +55,10 @@
     var errors = L.validateDonor(donor);
     if (errors.length) { $('msg').textContent = errors[0]; return; }
     var donors = load('bloodDonors');
-    if (donors.some(function (d) { return d.phone === donor.phone; })) { $('msg').textContent = 'This mobile is already registered.'; return; }
-    donor.phone = L.fullPhone(donor.phone, donor.country); donors.push(donor); save('bloodDonors', donors);
+    var full = L.fullPhone(donor.phone, donor.country);
+    // One phone can be shared by family: only the same person twice is a duplicate.
+    if (donors.some(function (d) { return d.phone === full && String(d.name || '').toLowerCase() === donor.name.toLowerCase(); })) { $('msg').textContent = 'This donor is already registered with this mobile.'; return; }
+    donor.phone = full; donors.push(donor); save('bloodDonors', donors);
     $('msg').textContent = 'Thank you. You are registered as a donor.';
     ['name','group','phone','city','last'].forEach(function (id) { $(id).value = ''; });
     $('country').selectedIndex = 0; $('donationType').selectedIndex = 0;
@@ -108,6 +110,25 @@
       requests.splice(Number(removeIndex), 1);
       save('bloodRequests', requests); renderRequests();
     }
+  };
+  $('exportData').onclick = function () {
+    var data = { donors: load('bloodDonors'), requests: load('bloodRequests') };
+    var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'blood-donation-bank-data.json'; a.click();
+    URL.revokeObjectURL(a.href);
+  };
+  $('importData').onchange = function () {
+    var file = $('importData').files[0]; if (!file) return;
+    file.text().then(function (text) {
+      try {
+        var data = JSON.parse(text);
+        if (Array.isArray(data.donors)) save('bloodDonors', data.donors);
+        if (Array.isArray(data.requests)) save('bloodRequests', data.requests);
+        renderDonors(); renderRequests();
+        $('msg').textContent = 'Data file imported.';
+      } catch (e) { $('msg').textContent = 'That file could not be read.'; }
+    });
   };
   $('clearForm').onclick = function () {
     ['name','group','phone','city','last'].forEach(function (id) { $(id).value = ''; });
