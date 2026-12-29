@@ -33,6 +33,7 @@
     if (donors.some(function (d) { return d.phone === donor.phone; })) { $('msg').textContent = 'This mobile is already registered.'; return; }
     donors.push(donor); save('bloodDonors', donors);
     $('msg').textContent = 'Thank you. You are registered as a donor.';
+    ['name','phone','city','last'].forEach(function (id) { $(id).value = ''; });
     renderDonors();
   };
   $('addReq').onclick = function () {
