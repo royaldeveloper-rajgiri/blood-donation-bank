@@ -77,3 +77,13 @@ test('request validation', () => {
   assert.equal(L.validateRequest({ name: '', group: 'X', city: '', phone: '1' }).length, 4);
   assert.equal(L.validateRequest({ name: 'Patient', group: 'A+', city: 'Gorakhpur', phone: '9876543210' }).length, 0);
 });
+
+test('stats counts donors, ready donors and open requests safely', () => {
+  const value = L.stats(
+    [{ lastDonation: null }, { lastDonation: '2026-12-01' }, null],
+    [{ fulfilled: false }, { fulfilled: true }, 'bad'],
+    '2026-12-29'
+  );
+  assert.deepEqual(value, { donors: 2, ready: 1, openRequests: 1 });
+  assert.deepEqual(L.stats(null, null), { donors: 0, ready: 0, openRequests: 0 });
+});

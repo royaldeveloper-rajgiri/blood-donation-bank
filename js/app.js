@@ -13,6 +13,10 @@
   ['group', 'need', 'pgroup'].forEach(function (id) {
     L.GROUPS.forEach(function (g) { var o = document.createElement('option'); o.value = g; o.textContent = g; $(id).appendChild(o); });
   });
+  function renderStats() {
+    var value = L.stats(load('bloodDonors'), load('bloodRequests'));
+    $('stats').textContent = value.donors + ' donors registered · ' + value.ready + ' ready to donate · ' + value.openRequests + ' requests still needed';
+  }
   function renderDonors() {
     var donors = L.searchDonors(load('bloodDonors'), $('q').value, $('need').value, null, $('readyOnly').checked);
     $('donors').innerHTML = donors.length ? donors.map(function (d) {
@@ -23,6 +27,7 @@
         '</strong><br>' + esc(d.city) + ' · <a href="tel:' + esc(d.phone) + '">' + esc(d.phone) + '</a><br>' + status +
         '<br><button class="small" data-remove-donor="' + esc(d.phone) + '">Remove donor</button></div>';
     }).join('') : '<p>No donor found yet.</p>';
+    renderStats();
   }
   function renderRequests() {
     var list = load('bloodRequests');
@@ -30,10 +35,11 @@
       var status = r.fulfilled ? '<span class="ok">Fulfilled</span>' : '<span class="wait">Still needed</span>';
       var toggleText = r.fulfilled ? 'Reopen request' : 'Mark fulfilled';
       return '<div class="row"><span class="badge">' + esc(r.group) + '</span> <strong>' + esc(r.name) +
-        '</strong><br>' + esc(r.city) + ' · <a href="tel:' + esc(r.phone) + '">' + esc(r.phone) + '</a><br>' + status +
+        '</strong>' + (r.created ? ' <span class="note">(' + esc(r.created) + ')</span>' : '') + '<br>' + esc(r.city) + ' · <a href="tel:' + esc(r.phone) + '">' + esc(r.phone) + '</a><br>' + status +
         '<br><button class="small" data-toggle-request="' + index + '">' + toggleText + '</button> ' +
         '<button class="small" data-remove-request="' + index + '">Delete</button></div>';
     }).join('') : '<p>No open request.</p>';
+    renderStats();
   }
   $('add').onclick = function () {
     var donor = { name: $('name').value.trim(), group: $('group').value, phone: $('phone').value.trim(),
@@ -49,7 +55,7 @@
   };
   $('addReq').onclick = function () {
     var req = { name: $('pname').value.trim(), group: $('pgroup').value, city: $('pcity').value.trim(),
-      phone: $('pphone').value.trim(), fulfilled: false };
+      phone: $('pphone').value.trim(), fulfilled: false, created: new Date().toISOString().slice(0, 10) };
     var errors = L.validateRequest(req);
     if (errors.length) { $('reqMsg').textContent = errors[0]; return; }
     var list = load('bloodRequests'); list.unshift(req); save('bloodRequests', list);

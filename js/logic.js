@@ -83,7 +83,16 @@
     if (!isValidPhone(r.phone)) errors.push('Enter a 10 digit contact mobile number');
     return errors;
   }
-  var api = { GROUPS: GROUPS, isValidPhone: isValidPhone, isEligible: isEligible, nextEligibleDate: nextEligibleDate, compatibleDonors: compatibleDonors, searchDonors: searchDonors, validateDonor: validateDonor, validateRequest: validateRequest };
+  function stats(donors, requests, today) {
+    var safeDonors = Array.isArray(donors) ? donors.filter(function (d) { return d && typeof d === 'object'; }) : [];
+    var safeRequests = Array.isArray(requests) ? requests.filter(function (r) { return r && typeof r === 'object'; }) : [];
+    return {
+      donors: safeDonors.length,
+      ready: safeDonors.filter(function (d) { return isEligible(d.lastDonation, today); }).length,
+      openRequests: safeRequests.filter(function (r) { return !r.fulfilled; }).length
+    };
+  }
+  var api = { GROUPS: GROUPS, isValidPhone: isValidPhone, isEligible: isEligible, nextEligibleDate: nextEligibleDate, compatibleDonors: compatibleDonors, searchDonors: searchDonors, validateDonor: validateDonor, validateRequest: validateRequest, stats: stats };
   if (typeof module !== 'undefined') module.exports = api;
   global.BloodLogic = api;
 })(typeof window !== 'undefined' ? window : globalThis);
