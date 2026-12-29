@@ -96,3 +96,9 @@ test('country selection validates each country mobile length', () => {
   assert.equal(L.fullPhone('01712345678', '+880'), '+8801712345678');
   assert.equal(L.validateDonor({ name: 'A', group: 'O+', phone: '01712345678', city: 'Dhaka', country: '+880' }).length, 0);
 });
+
+test('donor states what they want to donate', () => {
+  const base = { name: 'A', group: 'O+', phone: '9876543210', city: 'Gorakhpur', country: '+91' };
+  assert.equal(L.validateDonor({ ...base, donationType: 'Plasma' }).length, 0);
+  assert.equal(L.validateDonor({ ...base, donationType: 'Money' }).length, 1);
+});

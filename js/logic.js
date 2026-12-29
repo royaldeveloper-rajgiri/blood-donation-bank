@@ -1,6 +1,7 @@
 // Small helpers kept separate so they can be tested without the page.
 (function (global) {
   'use strict';
+  var DONATION_TYPES = ['Whole blood', 'Plasma', 'Platelets', 'Red blood cells'];
   var GROUPS = ['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'];
   // Who can receive from whom. Kept simple on purpose.
   var CAN_GIVE_TO = {
@@ -89,6 +90,7 @@
     var errors = [];
     if (!d.name || !d.name.trim()) errors.push('Name is required');
     if (GROUPS.indexOf(d.group) === -1) errors.push('Select a blood group');
+    if (d.donationType && DONATION_TYPES.indexOf(d.donationType) === -1) errors.push('Select what you want to donate');
     if (!isValidPhone(d.phone, d.country)) errors.push('Enter a valid ' + countryByCode(d.country).digits + ' digit mobile number for ' + countryByCode(d.country).name);
     if (!d.city || !d.city.trim()) errors.push('City is required');
     if (d.lastDonation) {
@@ -114,7 +116,7 @@
       openRequests: safeRequests.filter(function (r) { return !r.fulfilled; }).length
     };
   }
-  var api = { GROUPS: GROUPS, COUNTRIES: COUNTRIES, countryByCode: countryByCode, fullPhone: fullPhone, isValidPhone: isValidPhone, isEligible: isEligible, nextEligibleDate: nextEligibleDate, compatibleDonors: compatibleDonors, searchDonors: searchDonors, validateDonor: validateDonor, validateRequest: validateRequest, stats: stats };
+  var api = { GROUPS: GROUPS, DONATION_TYPES: DONATION_TYPES, COUNTRIES: COUNTRIES, countryByCode: countryByCode, fullPhone: fullPhone, isValidPhone: isValidPhone, isEligible: isEligible, nextEligibleDate: nextEligibleDate, compatibleDonors: compatibleDonors, searchDonors: searchDonors, validateDonor: validateDonor, validateRequest: validateRequest, stats: stats };
   if (typeof module !== 'undefined') module.exports = api;
   global.BloodLogic = api;
 })(typeof window !== 'undefined' ? window : globalThis);

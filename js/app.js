@@ -17,6 +17,7 @@
       $(id).appendChild(o);
     });
   });
+  L.DONATION_TYPES.forEach(function (t) { var o = document.createElement('option'); o.value = t; o.textContent = t; $('donationType').appendChild(o); });
   ['group', 'need', 'pgroup'].forEach(function (id) {
     L.GROUPS.forEach(function (g) { var o = document.createElement('option'); o.value = g; o.textContent = g; $(id).appendChild(o); });
   });
@@ -31,7 +32,7 @@
       var status = d.eligible ? '<span class="ok">Ready to donate</span>' :
         '<span class="wait">Can donate after ' + esc(nextDate || '90 days') + '</span>';
       return '<div class="row"><span class="badge">' + esc(d.group) + '</span> <strong>' + esc(d.name) +
-        '</strong><br>' + esc(d.city) + ' · <a href="tel:' + esc(d.phone) + '">' + esc(d.phone) + '</a><br>' + status +
+        '</strong><br>Wants to donate: ' + esc(d.donationType || 'Whole blood') + '<br>' + esc(d.city) + ' · <a href="tel:' + esc(d.phone) + '">' + esc(d.phone) + '</a><br>' + status +
         '<br><button class="small" data-remove-donor="' + esc(d.phone) + '">Remove donor</button></div>';
     }).join('') : '<p>No donor found yet.</p>';
     renderStats();
@@ -50,7 +51,7 @@
   }
   $('add').onclick = function () {
     var donor = { name: $('name').value.trim(), group: $('group').value, phone: $('phone').value.trim(),
-      city: $('city').value.trim(), lastDonation: $('last').value || null, country: $('country').value };
+      city: $('city').value.trim(), lastDonation: $('last').value || null, country: $('country').value, donationType: $('donationType').value };
     var errors = L.validateDonor(donor);
     if (errors.length) { $('msg').textContent = errors[0]; return; }
     var donors = load('bloodDonors');
@@ -73,8 +74,8 @@
   // Sample donors are fake, only to show how search and ready status look.
   $('sample').onclick = function () {
     var samples = [
-      { name: 'Sample Donor One', group: 'O-', phone: '+919000000001', city: 'Gorakhpur', lastDonation: null },
-      { name: 'Sample Donor Two', group: 'A+', phone: '+919000000002', city: 'Gorakhpur', lastDonation: null }
+      { name: 'Sample Donor One', group: 'O-', donationType: 'Whole blood', phone: '+919000000001', city: 'Gorakhpur', lastDonation: null },
+      { name: 'Sample Donor Two', group: 'A+', donationType: 'Plasma', phone: '+919000000002', city: 'Gorakhpur', lastDonation: null }
     ];
     var donors = load('bloodDonors');
     samples.forEach(function (sample) {
