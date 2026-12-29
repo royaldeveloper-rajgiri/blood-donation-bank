@@ -10,6 +10,13 @@
   }
   function save(key, value) { localStorage.setItem(key, JSON.stringify(value)); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  ['country', 'pcountry'].forEach(function (id) {
+    L.COUNTRIES.forEach(function (c) {
+      var o = document.createElement('option');
+      o.value = c.code; o.textContent = c.name + ' (' + c.code + ', ' + c.digits + ' digits)';
+      $(id).appendChild(o);
+    });
+  });
   ['group', 'need', 'pgroup'].forEach(function (id) {
     L.GROUPS.forEach(function (g) { var o = document.createElement('option'); o.value = g; o.textContent = g; $(id).appendChild(o); });
   });
@@ -43,22 +50,22 @@
   }
   $('add').onclick = function () {
     var donor = { name: $('name').value.trim(), group: $('group').value, phone: $('phone').value.trim(),
-      city: $('city').value.trim(), lastDonation: $('last').value || null };
+      city: $('city').value.trim(), lastDonation: $('last').value || null, country: $('country').value };
     var errors = L.validateDonor(donor);
     if (errors.length) { $('msg').textContent = errors[0]; return; }
     var donors = load('bloodDonors');
     if (donors.some(function (d) { return d.phone === donor.phone; })) { $('msg').textContent = 'This mobile is already registered.'; return; }
-    donors.push(donor); save('bloodDonors', donors);
+    donor.phone = L.fullPhone(donor.phone, donor.country); donors.push(donor); save('bloodDonors', donors);
     $('msg').textContent = 'Thank you. You are registered as a donor.';
     ['name','group','phone','city','last'].forEach(function (id) { $(id).value = ''; });
     renderDonors();
   };
   $('addReq').onclick = function () {
     var req = { name: $('pname').value.trim(), group: $('pgroup').value, city: $('pcity').value.trim(),
-      phone: $('pphone').value.trim(), fulfilled: false, created: new Date().toISOString().slice(0, 10) };
+      phone: $('pphone').value.trim(), country: $('pcountry').value, fulfilled: false, created: new Date().toISOString().slice(0, 10) };
     var errors = L.validateRequest(req);
     if (errors.length) { $('reqMsg').textContent = errors[0]; return; }
-    var list = load('bloodRequests'); list.unshift(req); save('bloodRequests', list);
+    req.phone = L.fullPhone(req.phone, req.country); var list = load('bloodRequests'); list.unshift(req); save('bloodRequests', list);
     $('reqMsg').textContent = 'Request added.';
     ['pname','pgroup','pcity','pphone'].forEach(function (id) { $(id).value = ''; });
     renderRequests();
@@ -66,8 +73,8 @@
   // Sample donors are fake, only to show how search and ready status look.
   $('sample').onclick = function () {
     var samples = [
-      { name: 'Sample Donor One', group: 'O-', phone: '9000000001', city: 'Gorakhpur', lastDonation: null },
-      { name: 'Sample Donor Two', group: 'A+', phone: '9000000002', city: 'Gorakhpur', lastDonation: null }
+      { name: 'Sample Donor One', group: 'O-', phone: '+919000000001', city: 'Gorakhpur', lastDonation: null },
+      { name: 'Sample Donor Two', group: 'A+', phone: '+919000000002', city: 'Gorakhpur', lastDonation: null }
     ];
     var donors = load('bloodDonors');
     samples.forEach(function (sample) {

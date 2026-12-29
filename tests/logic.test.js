@@ -87,3 +87,12 @@ test('stats counts donors, ready donors and open requests safely', () => {
   assert.deepEqual(value, { donors: 2, ready: 1, openRequests: 1 });
   assert.deepEqual(L.stats(null, null), { donors: 0, ready: 0, openRequests: 0 });
 });
+
+test('country selection validates each country mobile length', () => {
+  assert.equal(L.isValidPhone('9876543210', '+91'), true);
+  assert.equal(L.isValidPhone('01712345678', '+880'), true);
+  assert.equal(L.isValidPhone('0171234567', '+880'), false);
+  assert.equal(L.isValidPhone('9876543210', '+880'), false);
+  assert.equal(L.fullPhone('01712345678', '+880'), '+8801712345678');
+  assert.equal(L.validateDonor({ name: 'A', group: 'O+', phone: '01712345678', city: 'Dhaka', country: '+880' }).length, 0);
+});

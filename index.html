@@ -7,7 +7,8 @@
 <section class="card"><h2>Register as a donor</h2>
 <label>Name <input id="name" placeholder="Your full name"></label>
 <label>Blood group <select id="group"><option value="">Select</option></select></label>
-<label>Mobile <input id="phone" inputmode="numeric" maxlength="10" placeholder="10 digit mobile"></label>
+<label>Country <select id="country"></select></label>
+<label>Mobile <input id="phone" inputmode="numeric" maxlength="11" placeholder="Mobile number"></label>
 <label>City <input id="city" placeholder="Your city"></label>
 <label>Last donation date <input id="last" type="date"></label>
 <button id="add">Register donor</button> <button id="sample" class="small">Load sample donors</button><p id="msg" role="status"></p></section>
@@ -24,7 +25,8 @@
 <label>Patient name <input id="pname"></label>
 <label>Group needed <select id="pgroup"><option value="">Select</option></select></label>
 <label>Hospital / city <input id="pcity"></label>
-<label>Contact mobile <input id="pphone" inputmode="numeric" maxlength="10"></label>
+<label>Country <select id="pcountry"></select></label>
+<label>Contact mobile <input id="pphone" inputmode="numeric" maxlength="11"></label>
 <button id="addReq">Add request</button><p id="reqMsg" role="status"></p><div id="requests" aria-live="polite"></div></section>
 <p class="note">Donor data stays in this browser only. A donor can give again after 90 days.</p>
 </main>
