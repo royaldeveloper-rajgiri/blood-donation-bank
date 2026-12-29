@@ -59,6 +59,7 @@
     donor.phone = L.fullPhone(donor.phone, donor.country); donors.push(donor); save('bloodDonors', donors);
     $('msg').textContent = 'Thank you. You are registered as a donor.';
     ['name','group','phone','city','last'].forEach(function (id) { $(id).value = ''; });
+    $('country').selectedIndex = 0; $('donationType').selectedIndex = 0;
     renderDonors();
   };
   $('addReq').onclick = function () {
@@ -68,7 +69,7 @@
     if (errors.length) { $('reqMsg').textContent = errors[0]; return; }
     req.phone = L.fullPhone(req.phone, req.country); var list = load('bloodRequests'); list.unshift(req); save('bloodRequests', list);
     $('reqMsg').textContent = 'Request added.';
-    ['pname','pgroup','pcity','pphone'].forEach(function (id) { $(id).value = ''; });
+    ['pname','pgroup','pcity','pphone'].forEach(function (id) { $(id).value = ''; }); $('pcountry').selectedIndex = 0;
     renderRequests();
   };
   // Sample donors are fake, only to show how search and ready status look.
@@ -110,6 +111,7 @@
   };
   $('clearForm').onclick = function () {
     ['name','group','phone','city','last'].forEach(function (id) { $(id).value = ''; });
+    $('country').selectedIndex = 0; $('donationType').selectedIndex = 0;
     $('msg').textContent = 'Form cleared.';
   };
   $('q').oninput = renderDonors; $('need').onchange = renderDonors; $('readyOnly').onchange = renderDonors;
